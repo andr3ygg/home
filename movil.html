@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Mi Cocina - Móvil</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 16px;
+            padding-bottom: 80px;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        h1 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+        .status {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .producto {
+            border-left: 4px solid #667eea;
+        }
+        .producto.urgente {
+            border-left-color: #ef4444;
+            background: #fef2f2;
+        }
+        .producto-nombre {
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+        .producto-cantidad {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .badge-alerta {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        .tab-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            display: flex;
+            padding: 12px;
+            border-top: 1px solid #e5e5e5;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+        }
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 8px;
+            background: none;
+            border: none;
+            font-size: 14px;
+            font-weight: 500;
+            color: #666;
+            cursor: pointer;
+        }
+        .tab.active {
+            color: #667eea;
+        }
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            width: 100%;
+        }
+        .btn-small {
+            background: #10b981;
+            padding: 6px 12px;
+            font-size: 12px;
+            width: auto;
+            margin-top: 8px;
+        }
+        .input-group {
+            margin-bottom: 12px;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .hidden {
+            display: none;
+        }
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🍳 Mi Cocina</h1>
+        <div class="status" id="status">Conectando...</div>
+    </div>
+
+    <!-- Contenido -->
+    <div id="productos-view">
+        <div class="card">
+            <button class="btn" onclick="mostrarFormularioProducto()">+ Agregar producto</button>
+        </div>
+        <div id="productos-list"></div>
+    </div>
+
+    <div id="compras-view" class="hidden">
+        <div id="compras-list"></div>
+    </div>
+
+    <!-- Formulario agregar producto (modal simple) -->
+    <div id="modal-producto" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.5); z-index:1000; padding:20px;">
+        <div style="background:white; border-radius:16px; padding:20px; margin-top:100px;">
+            <h3 style="margin-bottom:16px;">Nuevo producto</h3>
+            <div class="input-group">
+                <input type="text" id="prod-nombre" placeholder="Nombre *" required>
+            </div>
+            <div class="input-group">
+                <input type="number" id="prod-cantidad" placeholder="Cantidad inicial" step="0.5" value="0">
+            </div>
+            <div class="input-group">
+                <input type="number" id="prod-minimo" placeholder="Cantidad mínima" step="0.5" value="1">
+            </div>
+            <div class="input-group">
+                <select id="prod-unidad">
+                    <option value="unidad">unidad(es)</option>
+                    <option value="kg">kg</option>
+                    <option value="g">gramos</option>
+                    <option value="L">litros</option>
+                </select>
+            </div>
+            <button class="btn" onclick="agregarProducto()">Guardar</button>
+            <button class="btn" style="background:#ccc; margin-top:8px;" onclick="cerrarModal()">Cancelar</button>
+        </div>
+    </div>
+
+    <!-- Barra de tabs -->
+    <div class="tab-bar">
+        <button class="tab active" onclick="cambiarTab('productos')">📦 Productos</button>
+        <button class="tab" onclick="cambiarTab('compras')">🛒 Lista</button>
+    </div>
+
+    <script>
+        // Prioriza configuración explícita y, si no existe, usa el mismo origen de la página.
+        const API_ORIGIN = window.API_ORIGIN || (location.protocol === 'file:' ? 'http://localhost:5000' : location.origin);
+        const API_URL = `${API_ORIGIN}/api`;
+        
+        let productos = [];
+        let listaCompras = [];
+
+        function mostrarStatus(mensaje, error = false) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.textContent = mensaje;
+            if (error) statusDiv.style.color = '#fee2e2';
+            else statusDiv.style.color = 'rgba(255,255,255,0.9)';
+        }
+
+        async function cargarProductos() {
+            try {
+                const response = await fetch(`${API_URL}/productos`);
+                if (!response.ok) throw new Error('Error al cargar');
+                productos = await response.json();
+                mostrarProductos();
+                mostrarStatus(`✅ ${productos.length} productos`);
+            } catch (error) {
+                mostrarStatus('⚠️ Error de conexión', true);
+                console.error(error);
+            }
+        }
+
+        async function cargarListaCompras() {
+            try {
+                const response = await fetch(`${API_URL}/lista_compras`);
+                if (!response.ok) throw new Error('Error al cargar lista de compras');
+                listaCompras = await response.json();
+                mostrarListaCompras();
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        function mostrarProductos() {
+            const container = document.getElementById('productos-list');
+            if (!productos.length) {
+                container.innerHTML = '<div class="card">📭 No hay productos. Agrega uno.</div>';
+                return;
+            }
+            
+            container.innerHTML = productos.map(p => `
+                <div class="card producto ${p.alerta ? 'urgente' : ''}">
+                    <div class="producto-nombre">
+                        ${p.nombre}
+                        ${p.alerta ? '<span class="badge badge-alerta">⚠️ Stock bajo</span>' : ''}
+                    </div>
+                    <div class="producto-cantidad">
+                        📊 ${p.cantidad_actual} ${p.unidad} (mín: ${p.cantidad_minima})
+                    </div>
+                    <div style="display: flex; gap: 8px; margin-top: 12px;">
+                        <button class="btn-small" onclick="usarProducto(${p.id}, 1)">Usar 1</button>
+                        <button class="btn-small" onclick="agregarStock(${p.id}, 1)" style="background:#34d399;">+1</button>
+                        <button class="btn-small" onclick="agregarALista(${p.id})" style="background:#f59e0b;">➕ Lista</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function mostrarListaCompras() {
+            const container = document.getElementById('compras-list');
+            if (!listaCompras.length) {
+                container.innerHTML = '<div class="card">✅ ¡Todo comprado! Buena gestión.</div>';
+                return;
+            }
+            
+            container.innerHTML = listaCompras.map(item => `
+                <div class="card" style="${item.prioridad === 2 ? 'background:#fef2f2' : ''}">
+                    <div class="producto-nombre">
+                        ${item.producto_nombre} 
+                        ${item.prioridad === 2 ? '🔥 URGENTE' : ''}
+                    </div>
+                    <div class="producto-cantidad">Comprar: ${item.cantidad} ${item.unidad}</div>
+                    <button class="btn-small" onclick="marcarComprado(${item.id})" style="background:#10b981;">
+                        ✅ Marcar comprado
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        async function usarProducto(id, cantidad) {
+            try {
+                const response = await fetch(`${API_URL}/movimientos`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({producto_id: id, tipo: 'salida', cantidad: cantidad, usuario: 'movil'})
+                });
+                if (!response.ok) {
+                    const data = await response.json().catch(() => ({}));
+                    throw new Error(data.error || 'No se pudo registrar el uso');
+                }
+                await cargarProductos();
+                await cargarListaCompras();
+            } catch (error) {
+                alert(error.message || 'Error al registrar uso');
+            }
+        }
+
+        async function agregarStock(id, cantidad) {
+            try {
+                const response = await fetch(`${API_URL}/movimientos`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({producto_id: id, tipo: 'entrada', cantidad: cantidad, usuario: 'movil'})
+                });
+                if (!response.ok) {
+                    const data = await response.json().catch(() => ({}));
+                    throw new Error(data.error || 'No se pudo agregar stock');
+                }
+                await cargarProductos();
+                await cargarListaCompras();
+            } catch (error) {
+                alert(error.message || 'Error al agregar stock');
+            }
+        }
+
+        async function agregarALista(id) {
+            const producto = productos.find(p => p.id === id);
+            if (!producto) return;
+            
+            try {
+                const response = await fetch(`${API_URL}/lista_compras`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({producto_id: id, cantidad: producto.cantidad_minima})
+                });
+                if (!response.ok) {
+                    const data = await response.json().catch(() => ({}));
+                    throw new Error(data.error || 'No se pudo agregar a la lista');
+                }
+                await cargarListaCompras();
+                alert(`${producto.nombre} agregado a la lista de compras`);
+            } catch (error) {
+                alert(error.message || 'Error al agregar a la lista');
+            }
+        }
+
+        async function marcarComprado(id) {
+            try {
+                const response = await fetch(`${API_URL}/lista_compras/${id}/comprar`, {
+                    method: 'PUT'
+                });
+                if (!response.ok) {
+                    const data = await response.json().catch(() => ({}));
+                    throw new Error(data.error || 'No se pudo marcar como comprado');
+                }
+                await cargarListaCompras();
+                await cargarProductos();
+            } catch (error) {
+                alert(error.message || 'Error al marcar como comprado');
+            }
+        }
+
+        async function agregarProducto() {
+            const nombre = document.getElementById('prod-nombre').value;
+            if (!nombre) {
+                alert('El nombre es obligatorio');
+                return;
+            }
+            
+            const nuevo = {
+                nombre: nombre,
+                cantidad_actual: parseFloat(document.getElementById('prod-cantidad').value) || 0,
+                cantidad_minima: parseFloat(document.getElementById('prod-minimo').value) || 1,
+                unidad: document.getElementById('prod-unidad').value
+            };
+            
+            try {
+                const response = await fetch(`${API_URL}/productos`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(nuevo)
+                });
+                if (!response.ok) {
+                    const data = await response.json().catch(() => ({}));
+                    throw new Error(data.error || 'No se pudo agregar el producto');
+                }
+                cerrarModal();
+                await cargarProductos();
+                document.getElementById('prod-nombre').value = '';
+            } catch (error) {
+                alert(error.message || 'Error al agregar producto');
+            }
+        }
+
+        function mostrarFormularioProducto() {
+            document.getElementById('modal-producto').style.display = 'block';
+        }
+
+        function cerrarModal() {
+            document.getElementById('modal-producto').style.display = 'none';
+        }
+
+        let tabActual = 'productos';
+        function cambiarTab(tab) {
+            tabActual = tab;
+            document.getElementById('productos-view').classList.toggle('hidden', tab !== 'productos');
+            document.getElementById('compras-view').classList.toggle('hidden', tab !== 'compras');
+            
+            document.querySelectorAll('.tab').forEach((btn, i) => {
+                btn.classList.toggle('active', (i === 0 && tab === 'productos') || (i === 1 && tab === 'compras'));
+            });
+            
+            if (tab === 'compras') cargarListaCompras();
+        }
+
+        // Cargar todo al inicio
+        cargarProductos();
+        cargarListaCompras();
+        
+        // Recargar cada 30 segundos
+        setInterval(() => {
+            cargarProductos();
+            if (tabActual === 'compras') cargarListaCompras();
+        }, 30000);
+    </script>
+</body>
+</html>
