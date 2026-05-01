@@ -3,6 +3,7 @@ from flask_cors import CORS
 from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime
 import os
+from sqlalchemy import text
 
 app = Flask(__name__)
 CORS(app)  # Permitir conexiones desde cualquier dispositivo
@@ -22,6 +23,7 @@ class Producto(db.Model):
     cantidad_actual = db.Column(db.Float, default=0)
     cantidad_minima = db.Column(db.Float, default=1)
     ubicacion = db.Column(db.String(50), default='Alacena')
+    tienda_compra = db.Column(db.String(80), nullable=True)
     fecha_caducidad = db.Column(db.String(20), nullable=True)
     
     def to_dict(self):
@@ -33,6 +35,7 @@ class Producto(db.Model):
             'cantidad_actual': self.cantidad_actual,
             'cantidad_minima': self.cantidad_minima,
             'ubicacion': self.ubicacion,
+            'tienda_compra': self.tienda_compra,
             'alerta': self.cantidad_actual <= self.cantidad_minima
         }
 
@@ -65,6 +68,13 @@ def _get_json_data():
     if not data:
         return None, (jsonify({'error': 'JSON inválido o ausente'}), 400)
     return data, None
+
+
+def _ensure_producto_tienda_compra_column():
+    columnas = [row[1] for row in db.session.execute(text("PRAGMA table_info(producto)"))]
+    if 'tienda_compra' not in columnas:
+        db.session.execute(text("ALTER TABLE producto ADD COLUMN tienda_compra VARCHAR(80)"))
+        db.session.commit()
 
 # ========== RUTAS API ==========
 
@@ -106,13 +116,16 @@ def add_producto():
     if cantidad_actual < 0 or cantidad_minima < 0:
         return jsonify({'error': 'Las cantidades no pueden ser negativas'}), 400
 
+    tienda_compra = (data.get('tienda_compra') or '').strip() or None
+
     nuevo = Producto(
         nombre=nombre,
         categoria=data.get('categoria', 'Otros'),
         unidad=data.get('unidad', 'unidad'),
         cantidad_actual=cantidad_actual,
         cantidad_minima=cantidad_minima,
-        ubicacion=data.get('ubicacion', 'Alacena')
+        ubicacion=data.get('ubicacion', 'Alacena'),
+        tienda_compra=tienda_compra
     )
     db.session.add(nuevo)
     db.session.commit()
@@ -121,6 +134,8 @@ def add_producto():
 @app.route('/api/productos/<int:id>', methods=['DELETE'])
 def delete_producto(id):
     producto = Producto.query.get_or_404(id)
+    ListaCompra.query.filter_by(producto_id=producto.id).delete(synchronize_session=False)
+    Movimiento.query.filter_by(producto_id=producto.id).delete(synchronize_session=False)
     db.session.delete(producto)
     db.session.commit()
     return jsonify({'status': 'ok'})
@@ -240,9 +255,21 @@ def add_to_lista():
 @app.route('/api/lista_compras/<int:id>/comprar', methods=['PUT'])
 def marcar_comprado(id):
     item = ListaCompra.query.get_or_404(id)
+    producto = db.session.get(Producto, item.producto_id)
+
+    if producto:
+        producto.cantidad_actual += item.cantidad_pendiente
+        movimiento = Movimiento(
+            producto_id=producto.id,
+            tipo='entrada',
+            cantidad=item.cantidad_pendiente,
+            usuario='movil'
+        )
+        db.session.add(movimiento)
+
     item.comprado = True
     db.session.commit()
-    return jsonify({'status': 'ok'})
+    return jsonify({'status': 'ok', 'nueva_cantidad': producto.cantidad_actual if producto else None})
 
 @app.route('/api/lista_compras/<int:id>', methods=['DELETE'])
 def eliminar_de_lista(id):
@@ -255,6 +282,7 @@ def eliminar_de_lista(id):
 if __name__ == '__main__':
     with app.app_context():
         db.create_all()
+        _ensure_producto_tienda_compra_column()
         print("✅ Base de datos creada/verificada")
         print("🚀 Servidor iniciado en http://localhost:5000")
     app.run(host='0.0.0.0', port=5000, debug=True)

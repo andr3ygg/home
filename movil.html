@@ -3,165 +3,534 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Mi Cocina - Móvil</title>
+    <title>Mi Cocina - Fácil de usar</title>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            background: #f5f5f5;
-            padding: 16px;
-            padding-bottom: 80px;
+        :root {
+            --bg: #f3efe6;
+            --surface: #fffaf2;
+            --surface-strong: #ffffff;
+            --text: #233036;
+            --muted: #6d7b80;
+            --primary: #2563eb;
+            --primary-strong: #1746b2;
+            --success: #15803d;
+            --warning: #b45309;
+            --danger: #b91c1c;
+            --border: #e5ddd1;
+            --shadow: 0 18px 40px rgba(35, 48, 54, 0.12);
         }
-        .header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        body {
+            font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(37, 99, 235, 0.12), transparent 32%),
+                radial-gradient(circle at top right, rgba(245, 158, 11, 0.14), transparent 28%),
+                linear-gradient(180deg, #fbf7ef 0%, #f3efe6 100%);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 14px 14px 92px;
+        }
+        .page-shell {
+            max-width: 760px;
+            margin: 0 auto;
+        }
+        .hero {
+            background: linear-gradient(135deg, #1d4ed8 0%, #0f766e 100%);
             color: white;
-            padding: 20px;
-            border-radius: 16px;
-            margin-bottom: 20px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            padding: 22px;
+            border-radius: 24px;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::after {
+            content: "";
+            position: absolute;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.12);
+            right: -55px;
+            top: -55px;
+        }
+        .hero-top {
+            position: relative;
+            z-index: 1;
         }
         h1 {
-            font-size: 24px;
+            font-size: 27px;
+            line-height: 1.1;
             margin-bottom: 8px;
+            letter-spacing: -0.02em;
+        }
+        .hero-subtitle {
+            font-size: 15px;
+            line-height: 1.45;
+            max-width: 36rem;
+            opacity: 0.95;
         }
         .status {
+            margin-top: 12px;
             font-size: 14px;
-            opacity: 0.9;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.16);
+            padding: 8px 12px;
+            border-radius: 999px;
+            backdrop-filter: blur(8px);
+        }
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #d1fae5;
+            box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.12);
         }
         .card {
-            background: white;
-            border-radius: 12px;
+            background: var(--surface-strong);
+            border: 1px solid var(--border);
+            border-radius: 22px;
             padding: 16px;
             margin-bottom: 12px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            box-shadow: 0 10px 24px rgba(35, 48, 54, 0.06);
         }
-        .producto {
-            border-left: 4px solid #667eea;
+        .section {
+            margin-bottom: 18px;
         }
-        .producto.urgente {
-            border-left-color: #ef4444;
-            background: #fef2f2;
+        .section-title {
+            font-size: 18px;
+            margin-bottom: 10px;
+            letter-spacing: -0.01em;
         }
-        .producto-nombre {
-            font-weight: 600;
-            font-size: 16px;
-            margin-bottom: 8px;
-        }
-        .producto-cantidad {
-            color: #666;
+        .section-help {
+            color: var(--muted);
             font-size: 14px;
-            margin-bottom: 8px;
+            line-height: 1.45;
+            margin-top: -4px;
+            margin-bottom: 10px;
+        }
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+        .summary-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 14px 12px;
+            text-align: center;
+        }
+        .summary-value {
+            display: block;
+            font-size: 24px;
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 6px;
+        }
+        .summary-label {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.2;
+        }
+        .quick-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .quick-btn {
+            min-height: 58px;
+            border-radius: 18px;
+            border: none;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            color: white;
+            padding: 14px 16px;
+            line-height: 1.2;
+        }
+        .quick-btn.primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-strong) 100%);
+        }
+        .quick-btn.secondary {
+            background: linear-gradient(135deg, var(--success) 0%, #0f9f6e 100%);
+        }
+        .tips {
+            display: grid;
+            gap: 10px;
+        }
+        .tip {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            background: rgba(255, 255, 255, 0.82);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 14px;
+        }
+        .tip-step {
+            flex: 0 0 auto;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: #e0ecff;
+            color: var(--primary-strong);
+            font-weight: 800;
+        }
+        .tip strong {
+            display: block;
+            margin-bottom: 3px;
+            font-size: 15px;
+        }
+        .tip span {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.35;
         }
         .badge {
             display: inline-block;
-            padding: 4px 8px;
-            border-radius: 6px;
+            padding: 5px 10px;
+            border-radius: 999px;
             font-size: 12px;
-            font-weight: 500;
+            font-weight: 700;
+            letter-spacing: 0.01em;
         }
         .badge-alerta {
             background: #fee2e2;
-            color: #dc2626;
+            color: var(--danger);
         }
         .tab-bar {
             position: fixed;
-            bottom: 0;
+                    <div class="list-actions">
+                        <button class="btn-small action-complete" onclick="marcarComprado(${item.id})">Marcar como comprado</button>
+                        <button class="btn-small action-remove" onclick="eliminarDeLista(${item.id})">Quitar de la lista</button>
+                    </div>
             left: 0;
             right: 0;
-            background: white;
+            background: rgba(255, 250, 242, 0.96);
             display: flex;
-            padding: 12px;
-            border-top: 1px solid #e5e5e5;
-            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+            padding: 10px 12px;
+            border-top: 1px solid var(--border);
+            box-shadow: 0 -10px 24px rgba(35, 48, 54, 0.08);
+            backdrop-filter: blur(10px);
         }
         .tab {
             flex: 1;
             text-align: center;
-            padding: 8px;
+            padding: 12px 8px;
             background: none;
             border: none;
-            font-size: 14px;
-            font-weight: 500;
-            color: #666;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--muted);
             cursor: pointer;
+            border-radius: 14px;
         }
         .tab.active {
-            color: #667eea;
+            color: var(--primary-strong);
+            background: rgba(37, 99, 235, 0.08);
         }
         .btn {
-            background: #667eea;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-strong) 100%);
             color: white;
             border: none;
-            padding: 10px 16px;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: 500;
+            padding: 14px 16px;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 800;
             cursor: pointer;
             width: 100%;
+            min-height: 52px;
         }
         .btn-small {
-            background: #10b981;
-            padding: 6px 12px;
-            font-size: 12px;
+            background: #e8effb;
+            color: var(--primary-strong);
+            padding: 12px 14px;
+            font-size: 14px;
+            font-weight: 800;
             width: auto;
             margin-top: 8px;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            min-height: 46px;
+        }
+        .btn-small.action-add {
+            background: #dcfce7;
+            color: var(--success);
+        }
+        .btn-small.action-list {
+            background: #fef3c7;
+            color: var(--warning);
+        }
+        .btn-small.action-complete {
+            background: #dcfce7;
+            color: var(--success);
+        }
+        .btn-small.action-remove {
+            background: #fee2e2;
+            color: var(--danger);
         }
         .input-group {
-            margin-bottom: 12px;
+            margin-bottom: 14px;
+        }
+        .field-label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+        .field-help {
+            margin-top: 6px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.35;
         }
         input, select {
             width: 100%;
-            padding: 10px;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            font-size: 14px;
+            padding: 14px 14px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            font-size: 16px;
+            background: #fff;
+            color: var(--text);
         }
         .hidden {
             display: none;
         }
         .loading {
             text-align: center;
-            padding: 40px;
-            color: #666;
+            padding: 36px 20px;
+            color: var(--muted);
+        }
+        .product-card {
+            border-left: 6px solid #8aa7ff;
+        }
+        .product-card.urgente {
+            border-left-color: var(--danger);
+            background: #fff7f7;
+        }
+        .product-name {
+            font-weight: 800;
+            font-size: 17px;
+            margin-bottom: 8px;
+            line-height: 1.2;
+        }
+        .product-meta {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.45;
+        }
+        .product-actions {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+            margin-top: 12px;
+        }
+        .list-actions {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+            margin-top: 12px;
+        }
+        .product-actions .btn-small {
+            width: 100%;
+            margin-top: 0;
+        }
+        .list-card {
+            display: grid;
+            gap: 8px;
+        }
+        .list-card.urgent {
+            background: #fff7f7;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 22px 16px;
+            color: var(--muted);
+        }
+        .empty-state strong {
+            display: block;
+            color: var(--text);
+            font-size: 17px;
+            margin-bottom: 6px;
+        }
+        .empty-state span {
+            display: block;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(12, 19, 27, 0.52);
+            z-index: 1000;
+            padding: 16px;
+            overflow-y: auto;
+        }
+        .modal-panel {
+            background: var(--surface-strong);
+            border-radius: 24px;
+            padding: 18px;
+            max-width: 560px;
+            margin: 10vh auto 24px;
+            box-shadow: var(--shadow);
+        }
+        .modal-title {
+            font-size: 22px;
+            margin-bottom: 6px;
+        }
+        .modal-subtitle {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.45;
+            margin-bottom: 14px;
+        }
+        .modal-actions {
+            display: grid;
+            gap: 10px;
+            margin-top: 6px;
+        }
+        .btn-ghost {
+            background: #eef2f7;
+            color: var(--text);
+        }
+        .toast {
+            position: sticky;
+            top: 10px;
+            z-index: 20;
+            margin-bottom: 12px;
+            padding: 12px 14px;
+            border-radius: 16px;
+            font-weight: 700;
+            font-size: 14px;
+            box-shadow: 0 12px 24px rgba(35, 48, 54, 0.12);
+        }
+        .toast.success {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+        .toast.info {
+            background: #e0ecff;
+            color: #1d4ed8;
+            border: 1px solid #bfd4ff;
+        }
+        @media (max-width: 520px) {
+            body {
+                padding: 12px 12px 88px;
+            }
+            .hero {
+                padding: 18px;
+                border-radius: 20px;
+            }
+            h1 {
+                font-size: 24px;
+            }
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+            .product-actions {
+                grid-template-columns: 1fr;
+            }
+            .list-actions {
+                grid-template-columns: 1fr;
+            }
+            .modal-panel {
+                margin-top: 5vh;
+                border-radius: 20px;
+            }
         }
     </style>
 </head>
 <body>
-    <div class="header">
-        <h1>🍳 Mi Cocina</h1>
-        <div class="status" id="status">Conectando...</div>
-    </div>
-
-    <!-- Contenido -->
-    <div id="productos-view">
-        <div class="card">
-            <button class="btn" onclick="mostrarFormularioProducto()">+ Agregar producto</button>
+    <div class="page-shell">
+        <div class="hero">
+            <div class="hero-top">
+                <h1>Mi Cocina</h1>
+                <div class="status" id="status"><span class="status-dot"></span><span>Preparando tu despensa...</span></div>
+            </div>
         </div>
-        <div id="productos-list"></div>
-    </div>
 
-    <div id="compras-view" class="hidden">
-        <div id="compras-list"></div>
+        <div id="toast" class="toast info hidden"></div>
+
+        <div class="section">
+            <div class="section-title">Tu resumen de hoy</div>
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <span class="summary-value" id="resumen-productos">0</span>
+                    <div class="summary-label">Productos guardados</div>
+                </div>
+                <div class="summary-card">
+                    <span class="summary-value" id="resumen-alertas">0</span>
+                    <div class="summary-label">Se están acabando</div>
+                </div>
+                <div class="summary-card">
+                    <span class="summary-value" id="resumen-compras">0</span>
+                    <div class="summary-label">En la lista de compras</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Acciones rápidas</div>
+            <div class="quick-actions">
+                <button class="quick-btn primary" onclick="mostrarFormularioProducto()">+ Agregar alimento</button>
+                <button class="quick-btn secondary" onclick="cambiarTab('compras')">🛒 Ver lista de compras</button>
+            </div>
+        </div>
+
+        <!-- Contenido -->
+        <div id="productos-view">
+            <div class="section">
+                <div class="section-title">Productos guardados</div>
+                <div class="section-help">Toca un botón para decir qué pasó con ese producto. Todo está hecho para usarse con el dedo.</div>
+                <div id="productos-list"></div>
+            </div>
+        </div>
+
+        <div id="compras-view" class="hidden">
+            <div class="section">
+                <div class="section-title">Lista de compras</div>
+                <div class="section-help">Aquí verás lo que hace falta en casa. Si ya lo compraste, márcalo con un toque.</div>
+                <div id="compras-list"></div>
+            </div>
+        </div>
     </div>
 
     <!-- Formulario agregar producto (modal simple) -->
-    <div id="modal-producto" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.5); z-index:1000; padding:20px;">
-        <div style="background:white; border-radius:16px; padding:20px; margin-top:100px;">
-            <h3 style="margin-bottom:16px;">Nuevo producto</h3>
+    <div id="modal-producto" class="modal-backdrop">
+        <div class="modal-panel">
+            <h3 class="modal-title">Nuevo producto</h3>
+            <div class="modal-subtitle">Escribe los datos básicos. Si no sabes la cantidad exacta, puedes dejarla en cero y cambiarla después.</div>
             <div class="input-group">
-                <input type="text" id="prod-nombre" placeholder="Nombre *" required>
+                <label class="field-label" for="prod-nombre">Nombre del producto</label>
+                <input type="text" id="prod-nombre" placeholder="Por ejemplo: arroz, leche o jabón" required>
             </div>
             <div class="input-group">
-                <input type="number" id="prod-cantidad" placeholder="Cantidad inicial" step="0.5" value="0">
+                <label class="field-label" for="prod-cantidad">Cantidad inicial</label>
+                <input type="number" id="prod-cantidad" placeholder="0" step="0.5" value="0">
+                <div class="field-help">Si no quieres medir ahora, deja 0.</div>
             </div>
             <div class="input-group">
-                <input type="number" id="prod-minimo" placeholder="Cantidad mínima" step="0.5" value="1">
+                <label class="field-label" for="prod-minimo">Cantidad mínima</label>
+                <input type="number" id="prod-minimo" placeholder="1" step="0.5" value="1">
+                <div class="field-help">Cuando baje de este número, se mostrará como aviso.</div>
             </div>
             <div class="input-group">
+                <label class="field-label" for="prod-unidad">Cómo se mide</label>
                 <select id="prod-unidad">
                     <option value="unidad">unidad(es)</option>
                     <option value="kg">kg</option>
@@ -169,8 +538,22 @@
                     <option value="L">litros</option>
                 </select>
             </div>
-            <button class="btn" onclick="agregarProducto()">Guardar</button>
-            <button class="btn" style="background:#ccc; margin-top:8px;" onclick="cerrarModal()">Cancelar</button>
+            <div class="input-group">
+                <label class="field-label" for="prod-tienda">Dónde se compra, si quieres</label>
+                <input type="text" id="prod-tienda" list="tiendas-compra" placeholder="Mercadona, Lidl, Aldi, Dia, Ahorramás...">
+                <div class="field-help">Es opcional. Puedes escribir la tienda donde lo sueles comprar.</div>
+                <datalist id="tiendas-compra">
+                    <option value="Mercadona"></option>
+                    <option value="Lidl"></option>
+                    <option value="Aldi"></option>
+                    <option value="Dia"></option>
+                    <option value="Ahorramás"></option>
+                </datalist>
+            </div>
+            <div class="modal-actions">
+                <button class="btn" onclick="agregarProducto()">Guardar producto</button>
+                <button class="btn btn-ghost" onclick="cerrarModal()">Cancelar</button>
+            </div>
         </div>
     </div>
 
@@ -187,12 +570,29 @@
         
         let productos = [];
         let listaCompras = [];
+        let toastTimeout = null;
 
         function mostrarStatus(mensaje, error = false) {
             const statusDiv = document.getElementById('status');
-            statusDiv.textContent = mensaje;
-            if (error) statusDiv.style.color = '#fee2e2';
-            else statusDiv.style.color = 'rgba(255,255,255,0.9)';
+            statusDiv.innerHTML = `<span class="status-dot"></span><span>${mensaje}</span>`;
+            statusDiv.style.color = error ? '#ffe4e6' : 'white';
+        }
+
+        function mostrarToast(mensaje, tipo = 'info') {
+            const toast = document.getElementById('toast');
+            toast.className = `toast ${tipo}`;
+            toast.textContent = mensaje;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2800);
+        }
+
+        function actualizarResumen() {
+            document.getElementById('resumen-productos').textContent = productos.length;
+            document.getElementById('resumen-alertas').textContent = productos.filter(p => p.alerta).length;
+            document.getElementById('resumen-compras').textContent = listaCompras.length;
         }
 
         async function cargarProductos() {
@@ -202,6 +602,7 @@
                 productos = await response.json();
                 mostrarProductos();
                 mostrarStatus(`✅ ${productos.length} productos`);
+                actualizarResumen();
             } catch (error) {
                 mostrarStatus('⚠️ Error de conexión', true);
                 console.error(error);
@@ -214,6 +615,8 @@
                 if (!response.ok) throw new Error('Error al cargar lista de compras');
                 listaCompras = await response.json();
                 mostrarListaCompras();
+                mostrarProductos();
+                actualizarResumen();
             } catch (error) {
                 console.error(error);
             }
@@ -222,23 +625,39 @@
         function mostrarProductos() {
             const container = document.getElementById('productos-list');
             if (!productos.length) {
-                container.innerHTML = '<div class="card">📭 No hay productos. Agrega uno.</div>';
+                container.innerHTML = `
+                    <div class="card empty-state">
+                        <strong>No hay productos todavía</strong>
+                        <span>Empieza agregando algo que uses en casa todos los días. Después podrás tocar un botón para decir si lo usaste o si hace falta comprarlo.</span>
+                    </div>
+                `;
                 return;
             }
+
+            const productosEnLista = new Set(listaCompras.map(item => item.producto_id));
             
             container.innerHTML = productos.map(p => `
-                <div class="card producto ${p.alerta ? 'urgente' : ''}">
-                    <div class="producto-nombre">
+                <div class="card product-card ${p.alerta ? 'urgente' : ''}">
+                    <div class="product-name">
                         ${p.nombre}
-                        ${p.alerta ? '<span class="badge badge-alerta">⚠️ Stock bajo</span>' : ''}
+                        ${p.cantidad_actual <= 0 ? '<span class="badge badge-alerta">⚠️ No hay</span>' : (p.alerta ? '<span class="badge badge-alerta">⚠️ Stock bajo</span>' : '')}
                     </div>
-                    <div class="producto-cantidad">
-                        📊 ${p.cantidad_actual} ${p.unidad} (mín: ${p.cantidad_minima})
+                    <div class="product-meta">
+                        Cantidad actual: <b>${p.cantidad_actual} ${p.unidad}</b><br>
+                        Cantidad mínima: <b>${p.cantidad_minima} ${p.unidad}</b>${p.tienda_compra ? `<br>Se compra en: <b>${p.tienda_compra}</b>` : ''}
                     </div>
-                    <div style="display: flex; gap: 8px; margin-top: 12px;">
-                        <button class="btn-small" onclick="usarProducto(${p.id}, 1)">Usar 1</button>
-                        <button class="btn-small" onclick="agregarStock(${p.id}, 1)" style="background:#34d399;">+1</button>
-                        <button class="btn-small" onclick="agregarALista(${p.id})" style="background:#f59e0b;">➕ Lista</button>
+                    <div class="product-actions">
+                        ${p.cantidad_actual <= 0
+                            ? (productosEnLista.has(p.id)
+                                ? `<button class="btn-small action-list" disabled>Producto ya enviado a la lista</button>`
+                                : `<button class="btn-small action-list" onclick="agregarALista(${p.id})">Enviar a la lista</button>`)
+                            : `
+                                <button class="btn-small" onclick="usarProducto(${p.id}, 1)">Usar 1</button>
+                                <button class="btn-small action-add" onclick="agregarStock(${p.id}, 1)">Agregar 1</button>
+                                ${productosEnLista.has(p.id)
+                                    ? `<button class="btn-small action-list" disabled>Producto ya enviado a la lista</button>`
+                                    : `<button class="btn-small action-list" onclick="agregarALista(${p.id})">A la lista</button>`}
+                            `}
                     </div>
                 </div>
             `).join('');
@@ -247,25 +666,38 @@
         function mostrarListaCompras() {
             const container = document.getElementById('compras-list');
             if (!listaCompras.length) {
-                container.innerHTML = '<div class="card">✅ ¡Todo comprado! Buena gestión.</div>';
+                container.innerHTML = `
+                    <div class="card empty-state">
+                        <strong>Todo está al día</strong>
+                        <span>No hay compras pendientes ahora. Cuando algo baje, aparecerá aquí automáticamente.</span>
+                    </div>
+                `;
                 return;
             }
             
             container.innerHTML = listaCompras.map(item => `
-                <div class="card" style="${item.prioridad === 2 ? 'background:#fef2f2' : ''}">
-                    <div class="producto-nombre">
-                        ${item.producto_nombre} 
-                        ${item.prioridad === 2 ? '🔥 URGENTE' : ''}
+                <div class="card list-card ${item.prioridad === 2 ? 'urgent' : ''}">
+                    <div class="product-name">
+                        ${item.producto_nombre}
+                        ${item.prioridad === 2 ? '<span class="badge badge-alerta">🔥 Urgente</span>' : ''}
                     </div>
-                    <div class="producto-cantidad">Comprar: ${item.cantidad} ${item.unidad}</div>
-                    <button class="btn-small" onclick="marcarComprado(${item.id})" style="background:#10b981;">
-                        ✅ Marcar comprado
-                    </button>
+                    <div class="product-meta">Compra sugerida: <b>${item.cantidad} ${item.unidad}</b></div>
+                    <div class="list-actions">
+                        <button class="btn-small action-complete" onclick="marcarComprado(${item.id})">Marcar como comprado</button>
+                        <button class="btn-small action-remove" onclick="eliminarProducto(${item.producto_id})">Eliminar producto</button>
+                    </div>
                 </div>
             `).join('');
         }
 
         async function usarProducto(id, cantidad) {
+            const producto = productos.find(p => p.id === id);
+            if (producto && producto.cantidad_actual <= 0) {
+                await agregarALista(id);
+                mostrarToast('No hay. Se envió a la lista', 'info');
+                return;
+            }
+
             try {
                 const response = await fetch(`${API_URL}/movimientos`, {
                     method: 'POST',
@@ -278,12 +710,20 @@
                 }
                 await cargarProductos();
                 await cargarListaCompras();
+                mostrarToast('Uso guardado', 'success');
             } catch (error) {
                 alert(error.message || 'Error al registrar uso');
             }
         }
 
         async function agregarStock(id, cantidad) {
+            const producto = productos.find(p => p.id === id);
+            if (producto && producto.cantidad_actual <= 0) {
+                await agregarALista(id);
+                mostrarToast('No hay. Se envió a la lista', 'info');
+                return;
+            }
+
             try {
                 const response = await fetch(`${API_URL}/movimientos`, {
                     method: 'POST',
@@ -296,6 +736,7 @@
                 }
                 await cargarProductos();
                 await cargarListaCompras();
+                mostrarToast('Stock agregado', 'success');
             } catch (error) {
                 alert(error.message || 'Error al agregar stock');
             }
@@ -304,6 +745,11 @@
         async function agregarALista(id) {
             const producto = productos.find(p => p.id === id);
             if (!producto) return;
+
+            if (listaCompras.some(item => item.producto_id === id)) {
+                mostrarToast('Producto ya enviado a la lista', 'info');
+                return;
+            }
             
             try {
                 const response = await fetch(`${API_URL}/lista_compras`, {
@@ -316,7 +762,7 @@
                     throw new Error(data.error || 'No se pudo agregar a la lista');
                 }
                 await cargarListaCompras();
-                alert(`${producto.nombre} agregado a la lista de compras`);
+                mostrarToast(`${producto.nombre} agregado a la lista de compras`, 'success');
             } catch (error) {
                 alert(error.message || 'Error al agregar a la lista');
             }
@@ -333,6 +779,7 @@
                 }
                 await cargarListaCompras();
                 await cargarProductos();
+                mostrarToast('Marcado como comprado', 'success');
             } catch (error) {
                 alert(error.message || 'Error al marcar como comprado');
             }
@@ -349,7 +796,8 @@
                 nombre: nombre,
                 cantidad_actual: parseFloat(document.getElementById('prod-cantidad').value) || 0,
                 cantidad_minima: parseFloat(document.getElementById('prod-minimo').value) || 1,
-                unidad: document.getElementById('prod-unidad').value
+                unidad: document.getElementById('prod-unidad').value,
+                tienda_compra: document.getElementById('prod-tienda').value.trim()
             };
             
             try {
@@ -364,14 +812,35 @@
                 }
                 cerrarModal();
                 await cargarProductos();
+                await cargarListaCompras();
+                mostrarToast('Producto guardado', 'success');
                 document.getElementById('prod-nombre').value = '';
+                document.getElementById('prod-tienda').value = '';
             } catch (error) {
                 alert(error.message || 'Error al agregar producto');
             }
         }
 
+        async function eliminarProducto(productoId) {
+            try {
+                const response = await fetch(`${API_URL}/productos/${productoId}`, {
+                    method: 'DELETE'
+                });
+                if (!response.ok) {
+                    const data = await response.json().catch(() => ({}));
+                    throw new Error(data.error || 'No se pudo eliminar el producto');
+                }
+                await cargarProductos();
+                await cargarListaCompras();
+                mostrarToast('Producto eliminado', 'success');
+            } catch (error) {
+                alert(error.message || 'Error al eliminar el producto');
+            }
+        }
+
         function mostrarFormularioProducto() {
             document.getElementById('modal-producto').style.display = 'block';
+            document.getElementById('prod-nombre').focus();
         }
 
         function cerrarModal() {
@@ -394,6 +863,7 @@
         // Cargar todo al inicio
         cargarProductos();
         cargarListaCompras();
+        mostrarStatus('Listo para ayudarte');
         
         // Recargar cada 30 segundos
         setInterval(() => {
